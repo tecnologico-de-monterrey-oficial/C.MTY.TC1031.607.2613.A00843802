@@ -1,5 +1,4 @@
-
- //Isis Krystal Agramón Leal
+//Isis Krystal Agramón Leal
 //A00843802
 
 #ifndef Log_h
