@@ -1,0 +1,223 @@
+
+ENCADENAMIENTO
+Paso 1. Carga inicial
+[0] -
+[1] A00844410 -> A00843542
+[2] -
+[3] -
+[4] A01385053 -> A00845219
+[5] A01287373 -> A01572201 -> A00845716 -> A01724225
+[6] A01724691 -> A01287002
+[7] -
+[8] -
+[9] -
+[10] A01287161
+[11] A00843645
+[12] A01199495
+[13] A00843802
+[14] -
+[15] A00844083 -> A01648192
+[16] -
+[17] A01287044 -> A00846007 -> A00844457
+[18] -
+[19] -
+[20] A00843809
+[21] A00844802 -> A00845422
+[22] A01771362 -> A00844803
+[23] -
+[24] A00843937
+[25] -
+[26] A00839165
+[27] A01384921
+[28] -
+[29] A01771338
+[30] -
+
+Estadisticas
+Numero de alumnos: 28
+Tamano de la tabla: 31
+Factor de carga: 0.90
+Casillas vacias: 14
+Colisiones: 11
+Lista mas larga: 4
+Promedio de comparaciones: 1.54
+
+Paso 2. Bajas
+A01287161: Eliminado
+A01287044: Eliminado
+A00844802: Eliminado
+
+[0] -
+[1] A00844410 -> A00843542
+[2] -
+[3] -
+[4] A01385053 -> A00845219
+[5] A01287373 -> A01572201 -> A00845716 -> A01724225
+[6] A01724691 -> A01287002
+[7] -
+[8] -
+[9] -
+[10] -
+[11] A00843645
+[12] A01199495
+[13] A00843802
+[14] -
+[15] A00844083 -> A01648192
+[16] -
+[17] A00846007 -> A00844457
+[18] -
+[19] -
+[20] A00843809
+[21] A00845422
+[22] A01771362 -> A00844803
+[23] -
+[24] A00843937
+[25] -
+[26] A00839165
+[27] A01384921
+[28] -
+[29] A01771338
+[30] -
+
+Paso 3. Busquedas
+A01724225: Encontrado | Comparaciones: 4
+A00846007: Encontrado | Comparaciones: 1
+A00844457: Encontrado | Comparaciones: 2
+A00845422: Encontrado | Comparaciones: 1
+A00843645: Encontrado | Comparaciones: 1
+A01287161: No encontrado | Comparaciones: 0
+
+Paso 4. Altas
+A00846007: Rechazado | Casilla: 17 | Comparaciones: 1
+A01700026: Insertado | Casilla: 17 | Comparaciones: 2
+A01287161: Insertado | Casilla: 10 | Comparaciones: 0
+A01700009: Insertado | Casilla: 0 | Comparaciones: 0
+
+Tabla despues de las altas
+[0] A01700009
+[1] A00844410 -> A00843542
+[2] -
+[3] -
+[4] A01385053 -> A00845219
+[5] A01287373 -> A01572201 -> A00845716 -> A01724225
+[6] A01724691 -> A01287002
+[7] -
+[8] -
+[9] -
+[10] A01287161
+[11] A00843645
+[12] A01199495
+[13] A00843802
+[14] -
+[15] A00844083 -> A01648192
+[16] -
+[17] A00846007 -> A00844457 -> A01700026
+[18] -
+[19] -
+[20] A00843809
+[21] A00845422
+[22] A01771362 -> A00844803
+[23] -
+[24] A00843937
+[25] -
+[26] A00839165
+[27] A01384921
+[28] -
+[29] A01771338
+[30] -
+
+Paso 5. Estadisticas
+Numero de alumnos: 28
+Tamano de la tabla: 31
+Factor de carga: 0.90
+Casillas vacias: 13
+Colisiones: 10
+Lista mas larga: 4
+Promedio de comparaciones: 1.50
+
+Paso 6. Rehash a 67
+[0] A00844803
+[1] -
+[2] -
+[3] -
+[4] A00843802
+[5] A00843937
+[6] -
+[7] -
+[8] -
+[9] A00844410
+[10] -
+[11] A00843809
+[12] A00843542
+[13] -
+[14] A00845219
+[15] -
+[16] A00845422 -> A01771362
+[17] A00844083
+[18] A01700009
+[19] -
+[20] -
+[21] -
+[22] -
+[23] -
+[24] A01287161
+[25] -
+[26] -
+[27] -
+[28] -
+[29] A01385053
+[30] -
+[31] A01384921
+[32] -
+[33] -
+[34] -
+[35] A01287373 -> A01700026
+[36] -
+[37] -
+[38] -
+[39] -
+[40] -
+[41] -
+[42] A00845716
+[43] -
+[44] A01724691
+[45] -
+[46] A01572201
+[47] A01724225
+[48] A00843645
+[49] -
+[50] -
+[51] -
+[52] -
+[53] -
+[54] -
+[55] -
+[56] A00844457
+[57] A00839165
+[58] -
+[59] A01648192 -> A01771338
+[60] -
+[61] A01199495
+[62] -
+[63] -
+[64] -
+[65] A00846007
+[66] A01287002
+
+Estadisticas
+Numero de alumnos: 28
+Tamano de la tabla: 67
+Factor de carga: 0.42
+Casillas vacias: 42
+Colisiones: 3
+Lista mas larga: 2
+Promedio de comparaciones: 1.11
+
+COMPARACION DE FUNCIONES HASH
+Funcion                 m     Vacias E    Vacias S    Lista mayor    Bloque mayor   
+Numero mod m            31    14          3           4              26             
+Numero mod m            67    42          39          2              4              
+Polinomial base 31      31    21          3           7              28             
+Polinomial base 31      67    42          39          2              6              
+Polinomial base 37      31    11          3           2              24             
+Polinomial base 37      67    43          39          3              5              

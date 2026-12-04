@@ -1,0 +1,235 @@
+
+SONDEO LINEAL
+Paso 1. Carga inicial
+[0] VACIA
+[1] A00844410 (h=1)
+[2] A00843542 (h=1)
+[3] VACIA
+[4] A01385053 (h=4)
+[5] A01287373 (h=5)
+[6] A01724691 (h=6)
+[7] A01572201 (h=5)
+[8] A00845716 (h=5)
+[9] A00845219 (h=4)
+[10] A01287161 (h=10)
+[11] A01724225 (h=5)
+[12] A01199495 (h=12)
+[13] A00843802 (h=13)
+[14] A01287002 (h=6)
+[15] A00844083 (h=15)
+[16] A01648192 (h=15)
+[17] A01287044 (h=17)
+[18] A00846007 (h=17)
+[19] A00843645 (h=11)
+[20] A00843809 (h=20)
+[21] A00844802 (h=21)
+[22] A01771362 (h=22)
+[23] A00844803 (h=22)
+[24] A00845422 (h=21)
+[25] A00843937 (h=24)
+[26] A00839165 (h=26)
+[27] A01384921 (h=27)
+[28] A00844457 (h=17)
+[29] A01771338 (h=29)
+[30] VACIA
+
+Estadisticas
+Numero de alumnos: 28
+Tamano de la tabla: 31
+Factor de carga: 0.90
+Casillas vacias: 3
+Colisiones: 13
+Casillas borradas: 0
+Bloque mas largo: 26
+Promedio de sondeos: 2.82
+
+Paso 2. Bajas
+A01287161: Eliminado
+A01287044: Eliminado
+A00844802: Eliminado
+
+[0] VACIA
+[1] A00844410 (h=1)
+[2] A00843542 (h=1)
+[3] VACIA
+[4] A01385053 (h=4)
+[5] A01287373 (h=5)
+[6] A01724691 (h=6)
+[7] A01572201 (h=5)
+[8] A00845716 (h=5)
+[9] A00845219 (h=4)
+[10] BORRADA
+[11] A01724225 (h=5)
+[12] A01199495 (h=12)
+[13] A00843802 (h=13)
+[14] A01287002 (h=6)
+[15] A00844083 (h=15)
+[16] A01648192 (h=15)
+[17] BORRADA
+[18] A00846007 (h=17)
+[19] A00843645 (h=11)
+[20] A00843809 (h=20)
+[21] BORRADA
+[22] A01771362 (h=22)
+[23] A00844803 (h=22)
+[24] A00845422 (h=21)
+[25] A00843937 (h=24)
+[26] A00839165 (h=26)
+[27] A01384921 (h=27)
+[28] A00844457 (h=17)
+[29] A01771338 (h=29)
+[30] VACIA
+
+Paso 3. Busquedas
+A01724225: Encontrado en [11] | Sondeos: 7
+A00846007: Encontrado en [18] | Sondeos: 2
+A00844457: Encontrado en [28] | Sondeos: 12
+A00845422: Encontrado en [24] | Sondeos: 4
+A00843645: Encontrado en [19] | Sondeos: 9
+A01287161: No encontrado | Sondeos: 21
+
+Busquedas sin lapidas
+A01724225: No encontrado | Sondeos: 6
+A00846007: No encontrado | Sondeos: 1
+A00844457: No encontrado | Sondeos: 1
+A00845422: No encontrado | Sondeos: 1
+A00843645: No encontrado | Sondeos: 7
+A01287161: No encontrado | Sondeos: 1
+Busquedas que fallaron por no usar lapidas: 5
+
+Paso 4. Altas
+A00846007: Rechazado | Casilla: 18 | Sondeos: 2
+A01700026: Insertado | Casilla: 17 | Sondeos: 14
+A01287161: Insertado | Casilla: 10 | Sondeos: 21
+A01700009: Insertado | Casilla: 0 | Sondeos: 1
+
+Tabla despues de las altas
+[0] A01700009 (h=0)
+[1] A00844410 (h=1)
+[2] A00843542 (h=1)
+[3] VACIA
+[4] A01385053 (h=4)
+[5] A01287373 (h=5)
+[6] A01724691 (h=6)
+[7] A01572201 (h=5)
+[8] A00845716 (h=5)
+[9] A00845219 (h=4)
+[10] A01287161 (h=10)
+[11] A01724225 (h=5)
+[12] A01199495 (h=12)
+[13] A00843802 (h=13)
+[14] A01287002 (h=6)
+[15] A00844083 (h=15)
+[16] A01648192 (h=15)
+[17] A01700026 (h=17)
+[18] A00846007 (h=17)
+[19] A00843645 (h=11)
+[20] A00843809 (h=20)
+[21] BORRADA
+[22] A01771362 (h=22)
+[23] A00844803 (h=22)
+[24] A00845422 (h=21)
+[25] A00843937 (h=24)
+[26] A00839165 (h=26)
+[27] A01384921 (h=27)
+[28] A00844457 (h=17)
+[29] A01771338 (h=29)
+[30] VACIA
+
+Paso 5. Estadisticas
+Numero de alumnos: 28
+Tamano de la tabla: 31
+Factor de carga: 0.90
+Casillas vacias: 2
+Colisiones: 13
+Casillas borradas: 1
+Bloque mas largo: 26
+Promedio de sondeos: 2.82
+
+Paso 6. Rehash a 67
+[0] A00844803 (h=0)
+[1] VACIA
+[2] VACIA
+[3] VACIA
+[4] A00843802 (h=4)
+[5] A00843937 (h=5)
+[6] VACIA
+[7] VACIA
+[8] VACIA
+[9] A00844410 (h=9)
+[10] VACIA
+[11] A00843809 (h=11)
+[12] A00843542 (h=12)
+[13] VACIA
+[14] A00845219 (h=14)
+[15] VACIA
+[16] A01771362 (h=16)
+[17] A00844083 (h=17)
+[18] A01700009 (h=18)
+[19] A00845422 (h=16)
+[20] VACIA
+[21] VACIA
+[22] VACIA
+[23] VACIA
+[24] A01287161 (h=24)
+[25] VACIA
+[26] VACIA
+[27] VACIA
+[28] VACIA
+[29] A01385053 (h=29)
+[30] VACIA
+[31] A01384921 (h=31)
+[32] VACIA
+[33] VACIA
+[34] VACIA
+[35] A01287373 (h=35)
+[36] A01700026 (h=35)
+[37] VACIA
+[38] VACIA
+[39] VACIA
+[40] VACIA
+[41] VACIA
+[42] A00845716 (h=42)
+[43] VACIA
+[44] A01724691 (h=44)
+[45] VACIA
+[46] A01572201 (h=46)
+[47] A01724225 (h=47)
+[48] A00843645 (h=48)
+[49] VACIA
+[50] VACIA
+[51] VACIA
+[52] VACIA
+[53] VACIA
+[54] VACIA
+[55] VACIA
+[56] A00844457 (h=56)
+[57] A00839165 (h=57)
+[58] VACIA
+[59] A01648192 (h=59)
+[60] A01771338 (h=59)
+[61] A01199495 (h=61)
+[62] VACIA
+[63] VACIA
+[64] VACIA
+[65] A00846007 (h=65)
+[66] A01287002 (h=66)
+
+Estadisticas
+Numero de alumnos: 28
+Tamano de la tabla: 67
+Factor de carga: 0.42
+Casillas vacias: 39
+Colisiones: 3
+Casillas borradas: 0
+Bloque mas largo: 4
+Promedio de sondeos: 1.18
+
+COMPARACION DE FUNCIONES HASH
+Funcion                 m     Vacias E    Vacias S    Lista mayor    Bloque mayor   
+Numero mod m            31    14          3           4              26             
+Numero mod m            67    42          39          2              4              
+Polinomial base 31      31    21          3           7              28             
+Polinomial base 31      67    42          39          2              6              
+Polinomial base 37      31    11          3           2              24             
+Polinomial base 37      67    43          39          3              5              
