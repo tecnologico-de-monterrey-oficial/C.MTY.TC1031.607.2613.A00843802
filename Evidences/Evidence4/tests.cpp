@@ -1,3 +1,4 @@
+
 //Isis Krystal Agramon Leal
 //A00843802
 
@@ -32,6 +33,40 @@ int main(){
     cout << endl;
     cout << "Insercion duplicada: ";
     cout << tabla.insertar("madrid", 5) << endl;
+
+    // Prueba del rehash
+    cout << endl;
+    cout << "ESTADISTICAS INICIALES" << endl;
+    tabla.estadisticas(cout);
+
+    tabla.insertar("berlin", 5);
+    tabla.insertar("lisboa", 6);
+    tabla.insertar("helsinki", 7);
+
+    cout << endl;
+    cout << "ANTES DEL REHASH" << endl;
+    tabla.estadisticas(cout);
+
+    // La novena ciudad provoca el rehash
+    tabla.insertar("sevilla", 8);
+
+    cout << endl;
+    cout << "DESPUES DEL REHASH" << endl;
+    tabla.imprimir(cout);
+
+    cout << endl;
+    tabla.estadisticas(cout);
+
+    // Verificamos que se conserven los indices
+    cout << endl;
+    cout << "Busqueda de madrid: ";
+    cout << tabla.buscar("madrid", comparaciones) << endl;
+
+    cout << "Busqueda de malaga: ";
+    cout << tabla.buscar("malaga", comparaciones) << endl;
+
+    cout << "Busqueda de sevilla: ";
+    cout << tabla.buscar("sevilla", comparaciones) << endl;
 
     return 0;
 }
