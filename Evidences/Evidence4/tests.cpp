@@ -90,6 +90,8 @@ int main(){
 
     grafo.imprimir();
 
+    
+
     cout << endl;
     cout << "Ciudades: " << grafo.cantidadCiudades() << endl;
     cout << "Aristas: " << grafo.cantidadAristas() << endl;

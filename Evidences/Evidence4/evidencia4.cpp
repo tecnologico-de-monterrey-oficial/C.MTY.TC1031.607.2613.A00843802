@@ -302,6 +302,36 @@ void mostrarCiudades(Graph &grafo){
     cout << "Archivo output602-1.out generado" << endl;
 }
 
+
+// Muestra y guarda la lista de adyacencias
+void mostrarAdyacencias(Graph &grafo){
+    ofstream archivo("output602-2.out");
+
+    if(!archivo.is_open()){
+        cout << "No se pudo crear el archivo" << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << "LISTA DE ADYACENCIAS" << endl;
+    cout << endl;
+
+    grafo.imprimirAdyacencias(cout);
+
+    grafo.imprimirAdyacencias(archivo);
+
+    archivo.close();
+
+    cout << endl;
+    cout << "ESTADISTICAS DE LA TABLA HASH" << endl;
+
+    grafo.estadisticasHash(cout);
+
+    cout << endl;
+    cout << "Archivo output602-2.out generado" << endl;
+}
+
+
 // Programa principal
 int main(){
     Graph grafo;
@@ -312,6 +342,8 @@ int main(){
     }
 
     mostrarCiudades(grafo);
+
+    mostrarAdyacencias(grafo);
 
     return 0;
 }

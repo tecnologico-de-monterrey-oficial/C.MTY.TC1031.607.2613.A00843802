@@ -22,6 +22,9 @@ private:
 
     int numAristas;
 
+    string formatoTiempo(int minutos);
+    string formatoMedio(int tiempo, int distancia);
+
 public:
     Graph();
 
@@ -39,6 +42,10 @@ public:
 
     vector<string> obtenerCiudades();
     vector<string> ciudadesOrdenadas(long long &comparaciones);
+
+    vector<int> indicesOrdenados();
+    void ordenarVecinos();
+    void imprimirAdyacencias(ostream &salida);
 };
 
 // Constructor
@@ -52,7 +59,6 @@ inline int Graph::agregarCiudad(string ciudad, string normalizada){
 
     int indice = tabla.buscar(normalizada, comparaciones);
 
-    // Si la ciudad ya existe regresamos su indice
     if(indice != -1){
         return indice;
     }
@@ -61,7 +67,6 @@ inline int Graph::agregarCiudad(string ciudad, string normalizada){
 
     ciudades.push_back(ciudad);
 
-    // Creamos su lista de adyacencias
     adjList.push_back(vector<Arista>());
 
     tabla.insertar(normalizada, indice);
@@ -103,12 +108,12 @@ inline bool Graph::agregarArista(int origen, Arista arista){
         return false;
     }
 
-    // Evitamos conexiones duplicadas
     if(existeArista(origen, arista.destino)){
         return false;
     }
 
     adjList[origen].push_back(arista);
+
     numAristas++;
 
     return true;
@@ -150,7 +155,7 @@ inline void Graph::estadisticasHash(ostream &salida){
     tabla.estadisticas(salida);
 }
 
-// Regresa los nombres originales de las ciudades
+// Regresa los nombres originales
 inline vector<string> Graph::obtenerCiudades(){
     return ciudades;
 }
@@ -164,6 +169,114 @@ inline vector<string> Graph::ciudadesOrdenadas(
     ordenar(resultado, compararCiudades, comparaciones);
 
     return resultado;
+}
+
+// Ordena los indices segun el nombre de cada ciudad
+inline vector<int> Graph::indicesOrdenados(){
+    vector<int> indices;
+
+    for(int i = 0; i < cantidadCiudades(); i++){
+        indices.push_back(i);
+    }
+
+    long long comparaciones;
+
+    ordenar(indices,
+        [this](int a, int b){
+            return compararCiudades(ciudades[a], ciudades[b]);
+        },
+        comparaciones
+    );
+
+    return indices;
+}
+
+// Ordena los vecinos de cada ciudad
+inline void Graph::ordenarVecinos(){
+    long long comparaciones;
+
+    for(int i = 0; i < cantidadCiudades(); i++){
+        ordenar(adjList[i],
+            [this](const Arista &a, const Arista &b){
+                return compararCiudades(
+                    ciudades[a.destino],
+                    ciudades[b.destino]
+                );
+            },
+            comparaciones
+        );
+    }
+}
+
+// Convierte los minutos al formato h:mm
+inline string Graph::formatoTiempo(int minutos){
+    if(minutos < 0){
+        return "-";
+    }
+
+    int horas = minutos / 60;
+    int restantes = minutos % 60;
+
+    string resultado = to_string(horas) + ":";
+
+    if(restantes < 10){
+        resultado += "0";
+    }
+
+    resultado += to_string(restantes);
+
+    return resultado;
+}
+
+// Regresa la informacion de un medio de transporte
+inline string Graph::formatoMedio(int tiempo, int distancia){
+    if(tiempo == -1 || distancia == -1){
+        return "-";
+    }
+
+    return formatoTiempo(tiempo) + " "
+        + to_string(distancia) + " km";
+}
+
+// Imprime la lista de adyacencias ordenada
+inline void Graph::imprimirAdyacencias(ostream &salida){
+    vector<int> indices = indicesOrdenados();
+
+    ordenarVecinos();
+
+    for(int origen : indices){
+        salida << ciudades[origen] << " -> ";
+
+        if(adjList[origen].empty()){
+            salida << "-";
+        }
+
+        for(int j = 0; j < adjList[origen].size(); j++){
+            const Arista &arista = adjList[origen][j];
+
+            if(j > 0){
+                salida << ", ";
+            }
+
+            salida << ciudades[arista.destino];
+
+            salida << " (tren ";
+            salida << formatoMedio(
+                arista.tiempoTren,
+                arista.distanciaTren
+            );
+
+            salida << " | carro ";
+            salida << formatoMedio(
+                arista.tiempoCarro,
+                arista.distanciaCarro
+            );
+
+            salida << ")";
+        }
+
+        salida << endl;
+    }
 }
 
 #endif
