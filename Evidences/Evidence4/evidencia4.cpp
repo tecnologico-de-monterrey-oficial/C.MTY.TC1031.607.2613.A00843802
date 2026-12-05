@@ -9,6 +9,7 @@
 #include "Graph4.h"
 #include "Ruta.h"
 #include "Utils.h"
+#include "Sort4.h"
 
 using namespace std;
 
@@ -174,8 +175,10 @@ bool cargarArchivo(string nombreArchivo,
     cout << "Renglones leidos: " << leidos << endl;
     cout << "Renglones validos: " << validos << endl;
     cout << "Renglones descartados: " << descartados << endl;
+
     cout << "Numero de ciudades: ";
     cout << grafo.cantidadCiudades() << endl;
+
     cout << "Numero de conexiones: ";
     cout << grafo.cantidadAristas() << endl;
 
@@ -187,6 +190,119 @@ bool cargarArchivo(string nombreArchivo,
     return true;
 }
 
+// Muestra las ciudades ordenadas
+void mostrarCiudades(Graph &grafo){
+    string prediccionMalaga;
+    string prediccionOstersund;
+    string prediccionNormalizacion;
+
+    long long comparaciones;
+
+    cout << endl;
+    cout << "ORDENAMIENTO DE CIUDADES" << endl;
+
+    cout << "En que posicion crees que quedara Malaga? ";
+    getline(cin, prediccionMalaga);
+
+    cout << "En que posicion crees que quedara Ostersund? ";
+    getline(cin, prediccionOstersund);
+
+    cout << "Que pasaria si comparamos los nombres sin normalizar? ";
+    getline(cin, prediccionNormalizacion);
+
+    vector<string> ciudades =
+        grafo.ciudadesOrdenadas(comparaciones);
+
+    ofstream archivo("output602-1.out");
+
+    if(!archivo.is_open()){
+        cout << "No se pudo crear el archivo" << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << "Algoritmo: Merge Sort" << endl;
+    cout << "Numero de ciudades: " << ciudades.size() << endl;
+    cout << "Comparaciones: " << comparaciones << endl;
+    cout << endl;
+
+    int posicionMalaga = -1;
+    int posicionOstersund = -1;
+
+    for(int i = 0; i < ciudades.size(); i++){
+        cout << i + 1 << ". " << ciudades[i] << endl;
+
+        archivo << ciudades[i] << endl;
+
+        if(normalizar(ciudades[i]) == "malaga"){
+            posicionMalaga = i + 1;
+        }
+
+        if(normalizar(ciudades[i]) == "ostersund"){
+            posicionOstersund = i + 1;
+        }
+    }
+
+    archivo.close();
+
+    cout << endl;
+    cout << "PREDICCIONES Y RESULTADOS" << endl;
+
+    cout << "Prediccion de Malaga: ";
+    cout << prediccionMalaga << endl;
+
+    if(posicionMalaga != -1){
+        cout << "Posicion real de Malaga: ";
+        cout << posicionMalaga << endl;
+    }else{
+        cout << "Malaga no existe en el grafo" << endl;
+    }
+
+    cout << "Prediccion de Ostersund: ";
+    cout << prediccionOstersund << endl;
+
+    if(posicionOstersund != -1){
+        cout << "Posicion real de Ostersund: ";
+        cout << posicionOstersund << endl;
+    }else{
+        cout << "Ostersund no existe en el grafo" << endl;
+    }
+
+    // Comparamos con un ordenamiento sin normalizacion
+    vector<string> originales = grafo.obtenerCiudades();
+
+    long long comparacionesOriginales;
+
+    ordenar(originales,
+        [](const string &a, const string &b){
+            return a < b;
+        },
+        comparacionesOriginales
+    );
+
+    cout << endl;
+    cout << "ORDENAMIENTO SIN NORMALIZACION" << endl;
+
+    cout << "Prediccion: ";
+    cout << prediccionNormalizacion << endl;
+
+    for(int i = 0; i < originales.size(); i++){
+        string nombre = normalizar(originales[i]);
+
+        if(nombre == "malaga" || nombre == "ostersund"){
+            cout << originales[i] << ": posicion ";
+            cout << i + 1 << endl;
+        }
+    }
+
+    cout << "Comparaciones sin normalizacion: ";
+    cout << comparacionesOriginales << endl;
+
+    cout << endl;
+    cout << "Archivo output602-1.out generado" << endl;
+}
+
+// Programa principal
 int main(){
     Graph grafo;
     vector<Ruta> rutas;
@@ -194,6 +310,8 @@ int main(){
     if(!cargarArchivo("EuropeCities2026.csv", rutas, grafo)){
         return 1;
     }
+
+    mostrarCiudades(grafo);
 
     return 0;
 }

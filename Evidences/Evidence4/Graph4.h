@@ -9,6 +9,7 @@
 #include <vector>
 #include "Ruta.h"
 #include "HashTable4.h"
+#include "Sort4.h"
 
 using namespace std;
 
@@ -35,6 +36,9 @@ public:
 
     void imprimir();
     void estadisticasHash(ostream &salida);
+
+    vector<string> obtenerCiudades();
+    vector<string> ciudadesOrdenadas(long long &comparaciones);
 };
 
 // Constructor
@@ -144,6 +148,22 @@ inline void Graph::imprimir(){
 // Muestra las estadisticas de la tabla hash
 inline void Graph::estadisticasHash(ostream &salida){
     tabla.estadisticas(salida);
+}
+
+// Regresa los nombres originales de las ciudades
+inline vector<string> Graph::obtenerCiudades(){
+    return ciudades;
+}
+
+// Ordena una copia de las ciudades
+inline vector<string> Graph::ciudadesOrdenadas(
+    long long &comparaciones){
+
+    vector<string> resultado = ciudades;
+
+    ordenar(resultado, compararCiudades, comparaciones);
+
+    return resultado;
 }
 
 #endif
