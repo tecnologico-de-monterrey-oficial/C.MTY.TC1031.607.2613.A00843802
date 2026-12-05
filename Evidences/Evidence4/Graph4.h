@@ -8,12 +8,50 @@
 #include <string>
 #include <vector>
 #include <queue>
+#include <limits>
+#include <stack>
 
 #include "Ruta.h"
 #include "HashTable4.h"
 #include "Sort4.h"
+#include "Heap4.h"
 
 using namespace std;
+
+// Elemento que se guarda en el heap
+struct NodoDijkstra{
+    int vertice;
+    long long costo;
+
+    bool operator>(const NodoDijkstra &otro) const{
+        if(costo == otro.costo){
+            return vertice > otro.vertice;
+        }
+
+        return costo > otro.costo;
+    }
+
+    bool operator<(const NodoDijkstra &otro) const{
+        return otro > *this;
+    }
+};
+
+// Informacion de la ruta encontrada
+struct ResultadoDijkstra{
+    bool encontrado = false;
+
+    vector<int> camino;
+
+    long long distancia = 0;
+    long long tiempo = 0;
+
+    int tramos = 0;
+
+    long long pushes = 0;
+    long long pops = 0;
+    long long descartados = 0;
+    long long relajaciones = 0;
+};
 
 class Graph{
 private:
@@ -24,7 +62,8 @@ private:
 
     int numAristas;
 
-    string formatoTiempo(int minutos);
+    bool vecinosOrdenados;
+
     string formatoMedio(int tiempo, int distancia);
 
     void dfsRecursivo(int actual,
@@ -62,11 +101,30 @@ public:
     );
 
     string obtenerNombre(int indice);
+
+    string formatoTiempo(long long minutos);
+
+    ResultadoDijkstra dijkstra(
+        int origen,
+        int destino,
+        bool tren,
+        bool porTiempo
+    );
+
+    void imprimirResultado(
+        const ResultadoDijkstra &resultado,
+        int origen,
+        int destino,
+        bool tren,
+        bool porTiempo,
+        ostream &salida
+    );
 };
 
 // Constructor
 inline Graph::Graph(){
     numAristas = 0;
+    vecinosOrdenados = false;
 }
 
 // Agrega una ciudad al grafo
@@ -131,6 +189,8 @@ inline bool Graph::agregarArista(int origen, Arista arista){
     adjList[origen].push_back(arista);
 
     numAristas++;
+
+    vecinosOrdenados = false;
 
     return true;
 }
@@ -209,6 +269,10 @@ inline vector<int> Graph::indicesOrdenados(){
 
 // Ordena los vecinos de cada ciudad
 inline void Graph::ordenarVecinos(){
+    if(vecinosOrdenados){
+        return;
+    }
+
     long long comparaciones;
 
     for(int i = 0; i < cantidadCiudades(); i++){
@@ -222,15 +286,17 @@ inline void Graph::ordenarVecinos(){
             comparaciones
         );
     }
+
+    vecinosOrdenados = true;
 }
 
 // Convierte los minutos al formato h:mm
-inline string Graph::formatoTiempo(int minutos){
+inline string Graph::formatoTiempo(long long minutos){
     if(minutos < 0){
         return "-";
     }
 
-    int horas = minutos / 60;
+    long long horas = minutos / 60;
     int restantes = minutos % 60;
 
     string resultado = to_string(horas) + ":";
@@ -329,7 +395,6 @@ inline vector<int> Graph::BFS(int inicio,
         for(const Arista &arista : adjList[actual]){
             int vecino = arista.destino;
 
-            // Si no se ha visitado el vecino
             if(niveles[vecino] == -1){
                 niveles[vecino] = niveles[actual] + 1;
 
@@ -411,6 +476,216 @@ inline void Graph::imprimirNoAlcanzables(
     }
 
     salida << endl;
+}
+
+// Algoritmo de Dijkstra
+inline ResultadoDijkstra Graph::dijkstra(
+    int origen,
+    int destino,
+    bool tren,
+    bool porTiempo){
+
+    ResultadoDijkstra resultado;
+
+    int n = cantidadCiudades();
+
+    if(origen < 0 || origen >= n ||
+       destino < 0 || destino >= n){
+        return resultado;
+    }
+
+    ordenarVecinos();
+
+    const long long INF = numeric_limits<long long>::max();
+
+    // Guardamos el menor costo conocido
+    vector<long long> costos(n, INF);
+
+    // Guardamos el vertice anterior de cada ciudad
+    vector<int> anteriores(n, -1);
+
+    // Guardamos los kilometros y minutos acumulados
+    vector<long long> distancias(n, 0);
+    vector<long long> tiempos(n, 0);
+
+    // MinHeap de la evidencia anterior
+    Heap<NodoDijkstra> pendientes(
+        [](const NodoDijkstra &a, const NodoDijkstra &b){
+            return a > b;
+        }
+    );
+
+    costos[origen] = 0;
+
+    pendientes.push({origen, 0});
+
+    resultado.pushes++;
+
+    while(!pendientes.empty()){
+        NodoDijkstra nodo = pendientes.top();
+
+        pendientes.pop();
+
+        resultado.pops++;
+
+        int actual = nodo.vertice;
+
+        // Eliminacion perezosa
+        if(nodo.costo != costos[actual]){
+            resultado.descartados++;
+            continue;
+        }
+
+        for(const Arista &arista : adjList[actual]){
+            int vecino = arista.destino;
+
+            int tiempo;
+            int distancia;
+
+            // Seleccionamos el medio de transporte
+            if(tren){
+                tiempo = arista.tiempoTren;
+                distancia = arista.distanciaTren;
+            }else{
+                tiempo = arista.tiempoCarro;
+                distancia = arista.distanciaCarro;
+            }
+
+            // Ignoramos conexiones que no existen
+            if(tiempo < 0 || distancia < 0){
+                continue;
+            }
+
+            // Seleccionamos la metrica
+            long long peso;
+
+            if(porTiempo){
+                peso = tiempo;
+            }else{
+                peso = distancia;
+            }
+
+            if(costos[actual] > INF - peso){
+                continue;
+            }
+
+            long long nuevoCosto = costos[actual] + peso;
+
+            // Relajacion de la arista
+            if(nuevoCosto < costos[vecino]){
+                costos[vecino] = nuevoCosto;
+
+                anteriores[vecino] = actual;
+
+                distancias[vecino] =
+                    distancias[actual] + distancia;
+
+                tiempos[vecino] =
+                    tiempos[actual] + tiempo;
+
+                pendientes.push({vecino, nuevoCosto});
+
+                resultado.pushes++;
+                resultado.relajaciones++;
+            }
+        }
+    }
+
+    // Validamos si existe una ruta
+    if(costos[destino] == INF){
+        return resultado;
+    }
+
+    resultado.encontrado = true;
+
+    resultado.distancia = distancias[destino];
+    resultado.tiempo = tiempos[destino];
+
+    // Reconstruimos el camino desde el destino
+    stack<int> caminoInvertido;
+
+    int actual = destino;
+
+    while(actual != -1){
+        caminoInvertido.push(actual);
+
+        actual = anteriores[actual];
+    }
+
+    // Guardamos el camino desde el origen
+    while(!caminoInvertido.empty()){
+        resultado.camino.push_back(
+            caminoInvertido.top()
+        );
+
+        caminoInvertido.pop();
+    }
+
+    resultado.tramos = resultado.camino.size() - 1;
+
+    return resultado;
+}
+
+// Imprime el resultado de Dijkstra
+inline void Graph::imprimirResultado(
+    const ResultadoDijkstra &resultado,
+    int origen,
+    int destino,
+    bool tren,
+    bool porTiempo,
+    ostream &salida){
+
+    string medio;
+
+    if(tren){
+        medio = "tren";
+    }else{
+        medio = "carro";
+    }
+
+    salida << endl;
+
+    if(porTiempo){
+        salida << "Ruta mas rapida en " << medio << endl;
+    }else{
+        salida << "Ruta mas corta en " << medio << endl;
+    }
+
+    if(!resultado.encontrado){
+        salida << "No hay ruta en " << medio;
+        salida << " de " << ciudades[origen];
+        salida << " a " << ciudades[destino] << endl;
+    }else{
+        salida << "Ruta: ";
+
+        for(int i = 0; i < resultado.camino.size(); i++){
+            if(i > 0){
+                salida << " -> ";
+            }
+
+            salida << ciudades[resultado.camino[i]];
+        }
+
+        salida << endl;
+
+        salida << "Distancia total: ";
+        salida << resultado.distancia << " km" << endl;
+
+        salida << "Tiempo total: ";
+        salida << formatoTiempo(resultado.tiempo) << endl;
+
+        salida << "Numero de tramos: ";
+        salida << resultado.tramos << endl;
+    }
+
+    salida << "Push: " << resultado.pushes << endl;
+    salida << "Pop: " << resultado.pops << endl;
+
+    salida << "Pop descartados: ";
+    salida << resultado.descartados << endl;
+
+    salida << "Relajaciones: ";
+    salida << resultado.relajaciones << endl;
 }
 
 #endif

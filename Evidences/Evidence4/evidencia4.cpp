@@ -27,7 +27,6 @@ vector<string> separarCampos(string renglon){
         }
     }
 
-    // Agregamos el ultimo campo aunque este vacio
     campos.push_back(limpiar(campo));
 
     return campos;
@@ -110,7 +109,6 @@ bool cargarArchivo(string nombreArchivo,
         Ruta ruta;
         string motivo;
 
-        // Validamos antes de agregar ciudades
         if(!validarRuta(campos, ruta, motivo)){
             cout << "Linea " << linea;
             cout << ": " << motivo << endl;
@@ -169,6 +167,8 @@ bool cargarArchivo(string nombreArchivo,
     }
 
     archivo.close();
+
+    grafo.ordenarVecinos();
 
     cout << endl;
     cout << "RESUMEN DE CARGA" << endl;
@@ -268,7 +268,7 @@ void mostrarCiudades(Graph &grafo){
         cout << "Ostersund no existe en el grafo" << endl;
     }
 
-    // Comparamos con un ordenamiento sin normalizacion
+    // Comparamos sin normalizacion
     vector<string> originales = grafo.obtenerCiudades();
 
     long long comparacionesOriginales;
@@ -330,13 +330,36 @@ void mostrarAdyacencias(Graph &grafo){
     cout << "Archivo output602-2.out generado" << endl;
 }
 
-// Realiza los recorridos BFS y DFS
-void mostrarRecorridos(Graph &grafo){
+// Solicita una ciudad existente
+int pedirCiudad(Graph &grafo, string mensaje){
     string ciudad;
 
-    int inicio = -1;
+    int indice = -1;
     int comparaciones;
 
+    while(indice == -1){
+        cout << mensaje;
+
+        if(!getline(cin, ciudad)){
+            return -1;
+        }
+
+        indice = grafo.buscarCiudad(
+            normalizar(limpiar(ciudad)),
+            comparaciones
+        );
+
+        if(indice == -1){
+            cout << "La ciudad " << ciudad;
+            cout << " no existe. Intenta nuevamente." << endl;
+        }
+    }
+
+    return indice;
+}
+
+// Realiza los recorridos BFS y DFS
+void mostrarRecorridos(Graph &grafo){
     if(grafo.cantidadCiudades() == 0){
         cout << "No hay ciudades en el grafo" << endl;
         return;
@@ -345,23 +368,10 @@ void mostrarRecorridos(Graph &grafo){
     cout << endl;
     cout << "RECORRIDOS DEL GRAFO" << endl;
 
-    // Pedimos una ciudad hasta que sea valida
-    while(inicio == -1){
-        cout << "Ciudad de inicio: ";
+    int inicio = pedirCiudad(grafo, "Ciudad de inicio: ");
 
-        if(!getline(cin, ciudad)){
-            return;
-        }
-
-        inicio = grafo.buscarCiudad(
-            normalizar(limpiar(ciudad)),
-            comparaciones
-        );
-
-        if(inicio == -1){
-            cout << "La ciudad no existe. Intenta nuevamente.";
-            cout << endl;
-        }
+    if(inicio == -1){
+        return;
     }
 
     vector<int> niveles;
@@ -421,6 +431,172 @@ void mostrarRecorridos(Graph &grafo){
     cout << "Archivo output602-4.out generado" << endl;
 }
 
+// Compara la ruta mas corta y la mas rapida
+void compararRutas(
+    const ResultadoDijkstra &corta,
+    const ResultadoDijkstra &rapida,
+    string medio){
+
+    if(!corta.encontrado || !rapida.encontrado){
+        cout << "No hay rutas disponibles en ";
+        cout << medio << " para comparar." << endl;
+        return;
+    }
+
+    if(corta.camino == rapida.camino){
+        cout << "En " << medio;
+        cout << ", la ruta mas corta y la mas rapida";
+        cout << " son iguales." << endl;
+    }else{
+        cout << "En " << medio;
+        cout << ", la ruta mas corta y la mas rapida";
+        cout << " son diferentes." << endl;
+
+        cout << "Diferencia de distancia: ";
+        cout << rapida.distancia - corta.distancia;
+        cout << " km" << endl;
+
+        cout << "Diferencia de tiempo: ";
+        cout << corta.tiempo - rapida.tiempo;
+        cout << " minutos" << endl;
+    }
+}
+
+// Calcula las cuatro rutas entre dos ciudades
+void mostrarRutas(Graph &grafo){
+    if(grafo.cantidadCiudades() < 2){
+        cout << "No hay suficientes ciudades" << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << "RUTAS ENTRE DOS CIUDADES" << endl;
+
+    int origen = pedirCiudad(
+        grafo, "Ciudad de origen: "
+    );
+
+    if(origen == -1){
+        return;
+    }
+
+    int destino = -1;
+
+    while(destino == -1 || destino == origen){
+        destino = pedirCiudad(
+            grafo, "Ciudad de destino: "
+        );
+
+        if(destino == -1){
+            return;
+        }
+
+        if(destino == origen){
+            cout << "El origen y el destino son iguales.";
+            cout << " Selecciona otra ciudad." << endl;
+        }
+    }
+
+    string prediccionRuta;
+    string prediccionMedio;
+
+    cout << endl;
+    cout << "PREDICCIONES" << endl;
+
+    cout << "Crees que la ruta mas corta y la mas rapida ";
+    cout << "seran iguales? ";
+
+    if(!getline(cin, prediccionRuta)){
+        return;
+    }
+
+    cout << "Que medio crees que sera mas rapido, ";
+    cout << "tren o carro? ";
+
+    if(!getline(cin, prediccionMedio)){
+        return;
+    }
+
+    // Dijkstra por distancia en tren
+    ResultadoDijkstra trenCorta =
+        grafo.dijkstra(origen, destino, true, false);
+
+    // Dijkstra por tiempo en tren
+    ResultadoDijkstra trenRapida =
+        grafo.dijkstra(origen, destino, true, true);
+
+    // Dijkstra por distancia en carro
+    ResultadoDijkstra carroCorta =
+        grafo.dijkstra(origen, destino, false, false);
+
+    // Dijkstra por tiempo en carro
+    ResultadoDijkstra carroRapida =
+        grafo.dijkstra(origen, destino, false, true);
+
+    cout << endl;
+    cout << "RESULTADOS DE DIJKSTRA" << endl;
+
+    grafo.imprimirResultado(
+        trenCorta, origen, destino, true, false, cout
+    );
+
+    grafo.imprimirResultado(
+        trenRapida, origen, destino, true, true, cout
+    );
+
+    grafo.imprimirResultado(
+        carroCorta, origen, destino, false, false, cout
+    );
+
+    grafo.imprimirResultado(
+        carroRapida, origen, destino, false, true, cout
+    );
+
+    cout << endl;
+    cout << "COMPARACION DE RESULTADOS" << endl;
+
+    cout << "Prediccion de las rutas: ";
+    cout << prediccionRuta << endl;
+
+    compararRutas(trenCorta, trenRapida, "tren");
+
+    compararRutas(carroCorta, carroRapida, "carro");
+
+    cout << endl;
+    cout << "Prediccion del medio mas rapido: ";
+    cout << prediccionMedio << endl;
+
+    if(trenRapida.encontrado && carroRapida.encontrado){
+        if(trenRapida.tiempo < carroRapida.tiempo){
+            cout << "El tren es mas rapido." << endl;
+
+            cout << "Diferencia: ";
+            cout << grafo.formatoTiempo(
+                carroRapida.tiempo - trenRapida.tiempo
+            ) << endl;
+
+        }else if(carroRapida.tiempo < trenRapida.tiempo){
+            cout << "El carro es mas rapido." << endl;
+
+            cout << "Diferencia: ";
+            cout << grafo.formatoTiempo(
+                trenRapida.tiempo - carroRapida.tiempo
+            ) << endl;
+
+        }else{
+            cout << "Ambos medios tardan lo mismo." << endl;
+        }
+    }else if(trenRapida.encontrado){
+        cout << "Solo existe una ruta en tren." << endl;
+
+    }else if(carroRapida.encontrado){
+        cout << "Solo existe una ruta en carro." << endl;
+
+    }else{
+        cout << "No existe una ruta por ningun medio." << endl;
+    }
+}
+
 // Programa principal
 int main(){
     Graph grafo;
@@ -435,6 +611,8 @@ int main(){
     mostrarAdyacencias(grafo);
 
     mostrarRecorridos(grafo);
+
+    mostrarRutas(grafo);
 
     return 0;
 }
