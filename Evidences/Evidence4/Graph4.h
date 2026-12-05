@@ -7,6 +7,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <queue>
+
 #include "Ruta.h"
 #include "HashTable4.h"
 #include "Sort4.h"
@@ -24,6 +26,10 @@ private:
 
     string formatoTiempo(int minutos);
     string formatoMedio(int tiempo, int distancia);
+
+    void dfsRecursivo(int actual,
+                      vector<bool> &visitados,
+                      vector<int> &recorrido);
 
 public:
     Graph();
@@ -46,6 +52,16 @@ public:
     vector<int> indicesOrdenados();
     void ordenarVecinos();
     void imprimirAdyacencias(ostream &salida);
+
+    vector<int> BFS(int inicio, vector<int> &niveles);
+    vector<int> DFS(int inicio);
+
+    void imprimirNoAlcanzables(
+        const vector<int> &recorrido,
+        ostream &salida
+    );
+
+    string obtenerNombre(int indice);
 };
 
 // Constructor
@@ -277,6 +293,124 @@ inline void Graph::imprimirAdyacencias(ostream &salida){
 
         salida << endl;
     }
+}
+
+// Regresa el nombre original de una ciudad
+inline string Graph::obtenerNombre(int indice){
+    return ciudades[indice];
+}
+
+// Recorrido por amplitud
+inline vector<int> Graph::BFS(int inicio,
+                              vector<int> &niveles){
+
+    vector<int> recorrido;
+
+    niveles.assign(cantidadCiudades(), -1);
+
+    if(inicio < 0 || inicio >= cantidadCiudades()){
+        return recorrido;
+    }
+
+    ordenarVecinos();
+
+    queue<int> pendientes;
+
+    pendientes.push(inicio);
+    niveles[inicio] = 0;
+
+    while(!pendientes.empty()){
+        int actual = pendientes.front();
+
+        pendientes.pop();
+
+        recorrido.push_back(actual);
+
+        for(const Arista &arista : adjList[actual]){
+            int vecino = arista.destino;
+
+            // Si no se ha visitado el vecino
+            if(niveles[vecino] == -1){
+                niveles[vecino] = niveles[actual] + 1;
+
+                pendientes.push(vecino);
+            }
+        }
+    }
+
+    return recorrido;
+}
+
+// Funcion auxiliar del recorrido DFS
+inline void Graph::dfsRecursivo(
+    int actual,
+    vector<bool> &visitados,
+    vector<int> &recorrido){
+
+    visitados[actual] = true;
+
+    recorrido.push_back(actual);
+
+    for(const Arista &arista : adjList[actual]){
+        int vecino = arista.destino;
+
+        if(!visitados[vecino]){
+            dfsRecursivo(vecino, visitados, recorrido);
+        }
+    }
+}
+
+// Recorrido por profundidad
+inline vector<int> Graph::DFS(int inicio){
+    vector<int> recorrido;
+
+    if(inicio < 0 || inicio >= cantidadCiudades()){
+        return recorrido;
+    }
+
+    ordenarVecinos();
+
+    vector<bool> visitados(cantidadCiudades(), false);
+
+    dfsRecursivo(inicio, visitados, recorrido);
+
+    return recorrido;
+}
+
+// Muestra las ciudades que no fueron alcanzadas
+inline void Graph::imprimirNoAlcanzables(
+    const vector<int> &recorrido,
+    ostream &salida){
+
+    vector<bool> visitados(cantidadCiudades(), false);
+
+    for(int indice : recorrido){
+        visitados[indice] = true;
+    }
+
+    vector<int> indices = indicesOrdenados();
+
+    bool primero = true;
+
+    salida << "No alcanzables: ";
+
+    for(int indice : indices){
+        if(!visitados[indice]){
+            if(!primero){
+                salida << ", ";
+            }
+
+            salida << ciudades[indice];
+
+            primero = false;
+        }
+    }
+
+    if(primero){
+        salida << "-";
+    }
+
+    salida << endl;
 }
 
 #endif

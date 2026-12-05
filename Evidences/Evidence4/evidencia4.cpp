@@ -302,7 +302,6 @@ void mostrarCiudades(Graph &grafo){
     cout << "Archivo output602-1.out generado" << endl;
 }
 
-
 // Muestra y guarda la lista de adyacencias
 void mostrarAdyacencias(Graph &grafo){
     ofstream archivo("output602-2.out");
@@ -331,6 +330,96 @@ void mostrarAdyacencias(Graph &grafo){
     cout << "Archivo output602-2.out generado" << endl;
 }
 
+// Realiza los recorridos BFS y DFS
+void mostrarRecorridos(Graph &grafo){
+    string ciudad;
+
+    int inicio = -1;
+    int comparaciones;
+
+    if(grafo.cantidadCiudades() == 0){
+        cout << "No hay ciudades en el grafo" << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << "RECORRIDOS DEL GRAFO" << endl;
+
+    // Pedimos una ciudad hasta que sea valida
+    while(inicio == -1){
+        cout << "Ciudad de inicio: ";
+
+        if(!getline(cin, ciudad)){
+            return;
+        }
+
+        inicio = grafo.buscarCiudad(
+            normalizar(limpiar(ciudad)),
+            comparaciones
+        );
+
+        if(inicio == -1){
+            cout << "La ciudad no existe. Intenta nuevamente.";
+            cout << endl;
+        }
+    }
+
+    vector<int> niveles;
+
+    vector<int> recorridoBFS = grafo.BFS(inicio, niveles);
+
+    vector<int> recorridoDFS = grafo.DFS(inicio);
+
+    ofstream archivoBFS("output602-3.out");
+    ofstream archivoDFS("output602-4.out");
+
+    if(!archivoBFS.is_open() || !archivoDFS.is_open()){
+        cout << "No se pudieron crear los archivos" << endl;
+        return;
+    }
+
+    // Mostramos el recorrido BFS
+    cout << endl;
+    cout << "RECORRIDO BFS" << endl;
+    cout << endl;
+
+    for(int indice : recorridoBFS){
+        string nombre = grafo.obtenerNombre(indice);
+
+        cout << "Nivel " << niveles[indice];
+        cout << ": " << nombre << endl;
+
+        archivoBFS << nombre << endl;
+    }
+
+    grafo.imprimirNoAlcanzables(recorridoBFS, cout);
+
+    grafo.imprimirNoAlcanzables(recorridoBFS, archivoBFS);
+
+    // Mostramos el recorrido DFS
+    cout << endl;
+    cout << "RECORRIDO DFS" << endl;
+    cout << endl;
+
+    for(int i = 0; i < recorridoDFS.size(); i++){
+        string nombre = grafo.obtenerNombre(recorridoDFS[i]);
+
+        cout << i + 1 << ". " << nombre << endl;
+
+        archivoDFS << nombre << endl;
+    }
+
+    grafo.imprimirNoAlcanzables(recorridoDFS, cout);
+
+    grafo.imprimirNoAlcanzables(recorridoDFS, archivoDFS);
+
+    archivoBFS.close();
+    archivoDFS.close();
+
+    cout << endl;
+    cout << "Archivo output602-3.out generado" << endl;
+    cout << "Archivo output602-4.out generado" << endl;
+}
 
 // Programa principal
 int main(){
@@ -344,6 +433,8 @@ int main(){
     mostrarCiudades(grafo);
 
     mostrarAdyacencias(grafo);
+
+    mostrarRecorridos(grafo);
 
     return 0;
 }
