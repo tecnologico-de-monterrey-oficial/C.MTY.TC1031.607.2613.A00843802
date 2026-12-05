@@ -1,9 +1,9 @@
-
 //Isis Krystal Agramon Leal
 //A00843802
 
 #include <iostream>
 #include "HashTable4.h"
+#include "Graph4.h"
 
 using namespace std;
 
@@ -67,6 +67,44 @@ int main(){
 
     cout << "Busqueda de sevilla: ";
     cout << tabla.buscar("sevilla", comparaciones) << endl;
+
+    // Pruebas del grafo
+    cout << endl;
+    cout << "PRUEBA DEL GRAFO" << endl;
+
+    Graph grafo;
+
+    int madrid = grafo.agregarCiudad("Madrid", "madrid");
+    int barcelona = grafo.agregarCiudad("Barcelona", "barcelona");
+    int malaga = grafo.agregarCiudad("Málaga", "malaga");
+    int paris = grafo.agregarCiudad("París", "paris");
+
+    // Destino, tiempo tren, distancia tren,
+    // tiempo carro, distancia carro
+
+    grafo.agregarArista(madrid, {barcelona, 150, 620, 360, 625});
+    grafo.agregarArista(barcelona, {madrid, 160, 630, 370, 625});
+    grafo.agregarArista(madrid, {malaga, 180, 530, 320, 540});
+    grafo.agregarArista(barcelona, {paris, 390, 1030, 600, 1040});
+    grafo.agregarArista(malaga, {paris, -1, -1, 1080, 1800});
+
+    grafo.imprimir();
+
+    cout << endl;
+    cout << "Ciudades: " << grafo.cantidadCiudades() << endl;
+    cout << "Aristas: " << grafo.cantidadAristas() << endl;
+
+    cout << "Madrid -> Malaga: ";
+    cout << grafo.existeArista(madrid, malaga) << endl;
+
+    cout << "Malaga -> Madrid: ";
+    cout << grafo.existeArista(malaga, madrid) << endl;
+
+    cout << "Conexion duplicada: ";
+    cout << grafo.agregarArista(madrid, {malaga, 180, 530, 320, 540}) << endl;
+
+    cout << "Busqueda de malaga: ";
+    cout << grafo.buscarCiudad("malaga", comparaciones) << endl;
 
     return 0;
 }
