@@ -109,6 +109,7 @@ bool cargarArchivo(string nombreArchivo,
         Ruta ruta;
         string motivo;
 
+        // Validamos antes de agregar ciudades
         if(!validarRuta(campos, ruta, motivo)){
             cout << "Linea " << linea;
             cout << ": " << motivo << endl;
@@ -268,7 +269,7 @@ void mostrarCiudades(Graph &grafo){
         cout << "Ostersund no existe en el grafo" << endl;
     }
 
-    // Comparamos sin normalizacion
+    // Comparamos con un ordenamiento sin normalizacion
     vector<string> originales = grafo.obtenerCiudades();
 
     long long comparacionesOriginales;
@@ -597,6 +598,62 @@ void mostrarRutas(Graph &grafo){
     }
 }
 
+// Muestra las opciones disponibles
+void mostrarMenu(){
+    cout << endl;
+    cout << "========================================" << endl;
+    cout << "       SISTEMA DE RUTAS DE EUROPA" << endl;
+    cout << "========================================" << endl;
+
+    cout << "1. Ciudades en orden alfabetico" << endl;
+    cout << "2. Lista de adyacencias" << endl;
+    cout << "3. Recorridos BFS y DFS" << endl;
+    cout << "4. Rutas entre dos ciudades" << endl;
+    cout << "5. Salir" << endl;
+
+    cout << "========================================" << endl;
+    cout << "Selecciona una opcion: ";
+}
+
+// Permite ejecutar las opciones del programa
+void ejecutarMenu(Graph &grafo){
+    string opcion;
+
+    while(true){
+        mostrarMenu();
+
+        if(!getline(cin, opcion)){
+            return;
+        }
+
+        opcion = limpiar(opcion);
+
+        if(opcion == "1"){
+            mostrarCiudades(grafo);
+
+        }else if(opcion == "2"){
+            mostrarAdyacencias(grafo);
+
+        }else if(opcion == "3"){
+            mostrarRecorridos(grafo);
+
+        }else if(opcion == "4"){
+            mostrarRutas(grafo);
+
+        }else if(opcion == "5"){
+            cout << endl;
+            cout << "Fin del programa" << endl;
+
+            return;
+
+        }else{
+            cout << endl;
+            cout << "Opcion invalida. Intenta nuevamente.";
+            cout << endl;
+        }
+    }
+}
+
 // Programa principal
 int main(){
     Graph grafo;
@@ -606,13 +663,7 @@ int main(){
         return 1;
     }
 
-    mostrarCiudades(grafo);
-
-    mostrarAdyacencias(grafo);
-
-    mostrarRecorridos(grafo);
-
-    mostrarRutas(grafo);
+    ejecutarMenu(grafo);
 
     return 0;
 }
