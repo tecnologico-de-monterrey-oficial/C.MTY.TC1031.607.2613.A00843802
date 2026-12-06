@@ -4,13 +4,180 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <iomanip>
 
 #include "HashTable4.h"
 #include "Graph4.h"
 #include "Sort4.h"
 
+#define PRUEBAS
+#include "evidencia4.cpp"
+
 using namespace std;
 
+// Compara las dos funciones hash
+void experimentoHash(){
+    Graph grafoCSV;
+    vector<Ruta> rutas;
+
+    cout << endl;
+    cout << "========================================" << endl;
+    cout << "Experimento de funciones hash" << endl;
+    cout << "========================================" << endl;
+
+    string prediccionPolinomial;
+    string prediccionPrimerCaracter;
+
+    // Realizamos las predicciones antes del experimento
+    cout << endl;
+    cout << "Predicciones del experimento" << endl;
+
+    cout << "Lista mas larga esperada con hash polinomial: ";
+
+    if(!getline(cin, prediccionPolinomial)){
+        return;
+    }
+
+    cout << "Lista mas larga esperada con primer caracter: ";
+
+    if(!getline(cin, prediccionPrimerCaracter)){
+        return;
+    }
+
+    cout << endl;
+
+    // Cargamos las ciudades validas del archivo
+    if(!cargarArchivo("EuropeCities2026.csv",
+                      rutas, grafoCSV)){
+        return;
+    }
+
+    vector<string> ciudades = grafoCSV.obtenerCiudades();
+
+    if(ciudades.empty()){
+        cout << "No hay ciudades para el experimento" << endl;
+        return;
+    }
+
+    // Creamos las tablas con diferentes funciones hash
+    TablaEncadenamiento polinomial(0);
+    TablaEncadenamiento primerCaracter(1);
+
+    // Insertamos las mismas ciudades en ambas tablas
+    for(int i = 0; i < ciudades.size(); i++){
+        string clave = normalizar(ciudades[i]);
+
+        polinomial.insertar(clave, i);
+
+        primerCaracter.insertar(clave, i);
+    }
+
+    long long totalPolinomial = 0;
+    long long totalPrimerCaracter = 0;
+
+    int comparaciones;
+
+    bool busquedasCorrectas = true;
+
+    // Buscamos todas las ciudades en ambas tablas
+    for(int i = 0; i < ciudades.size(); i++){
+        string clave = normalizar(ciudades[i]);
+
+        int indicePolinomial =
+            polinomial.buscar(clave, comparaciones);
+
+        totalPolinomial += comparaciones;
+
+        int indicePrimerCaracter =
+            primerCaracter.buscar(clave, comparaciones);
+
+        totalPrimerCaracter += comparaciones;
+
+        if(indicePolinomial != i ||
+           indicePrimerCaracter != i){
+
+            busquedasCorrectas = false;
+        }
+    }
+
+    // Calculamos las comparaciones promedio
+    double promedioPolinomial =
+        (double)totalPolinomial / ciudades.size();
+
+    double promedioPrimerCaracter =
+        (double)totalPrimerCaracter / ciudades.size();
+
+    cout << fixed << setprecision(2);
+
+    cout << endl;
+    cout << "Hash polinomial base 31" << endl;
+    cout << endl;
+
+    polinomial.estadisticas(cout);
+
+    cout << "Comparaciones totales de busqueda: ";
+    cout << totalPolinomial << endl;
+
+    cout << "Promedio de comparaciones por busqueda exitosa: ";
+    cout << promedioPolinomial << endl;
+
+    cout << endl;
+    cout << "Hash por primer caracter" << endl;
+    cout << endl;
+
+    primerCaracter.estadisticas(cout);
+
+    cout << "Comparaciones totales de busqueda: ";
+    cout << totalPrimerCaracter << endl;
+
+    cout << "Promedio de comparaciones por busqueda exitosa: ";
+    cout << promedioPrimerCaracter << endl;
+
+    cout << endl;
+    cout << "Predicciones y resultados" << endl;
+
+    cout << "Prediccion hash polinomial: ";
+    cout << prediccionPolinomial << endl;
+
+    cout << "Lista mas larga real: ";
+    cout << polinomial.listaMasLarga() << endl;
+
+    cout << endl;
+
+    cout << "Prediccion primer caracter: ";
+    cout << prediccionPrimerCaracter << endl;
+
+    cout << "Lista mas larga real: ";
+    cout << primerCaracter.listaMasLarga() << endl;
+
+    cout << endl;
+    cout << "Comparacion de funciones hash" << endl;
+
+    if(promedioPolinomial < promedioPrimerCaracter){
+        cout << "La funcion polinomial necesita menos ";
+        cout << "comparaciones en promedio." << endl;
+
+    }else if(promedioPrimerCaracter < promedioPolinomial){
+        cout << "La funcion por primer caracter necesita ";
+        cout << "menos comparaciones en promedio." << endl;
+
+    }else{
+        cout << "Ambas funciones tienen el mismo ";
+        cout << "promedio de comparaciones." << endl;
+    }
+
+    cout << "Diferencia de comparaciones promedio: ";
+    cout << promedioPrimerCaracter - promedioPolinomial;
+    cout << endl;
+
+    if(busquedasCorrectas){
+        cout << "Validacion de busquedas: Correcta" << endl;
+    }else{
+        cout << "Validacion de busquedas: Incorrecta" << endl;
+    }
+}
+
+// Programa principal de pruebas
 int main(){
 
     // Prueba de la tabla hash
@@ -18,7 +185,7 @@ int main(){
 
     int comparaciones;
 
-    cout << "PRUEBA DE TABLA HASH" << endl;
+    cout << "Prueba de tabla hash" << endl;
     cout << endl;
 
     tabla.insertar("madrid", 0);
@@ -45,27 +212,27 @@ int main(){
     cout << tabla.insertar("madrid", 5) << endl;
 
     cout << endl;
-    cout << "ESTADISTICAS DE LA TABLA HASH" << endl;
+    cout << "Estadisticas de la tabla hash" << endl;
 
     tabla.estadisticas(cout);
 
     // Prueba del rehash
     cout << endl;
-    cout << "PRUEBA DE REHASH" << endl;
+    cout << "Prueba de rehash" << endl;
 
     tabla.insertar("berlin", 5);
     tabla.insertar("lisboa", 6);
     tabla.insertar("helsinki", 7);
 
     cout << endl;
-    cout << "ANTES DEL REHASH" << endl;
+    cout << "Antes del rehash" << endl;
 
     tabla.estadisticas(cout);
 
     tabla.insertar("sevilla", 8);
 
     cout << endl;
-    cout << "DESPUES DEL REHASH" << endl;
+    cout << "Despues del rehash" << endl;
 
     tabla.imprimir(cout);
 
@@ -92,7 +259,7 @@ int main(){
 
     // Prueba del grafo dirigido
     cout << endl;
-    cout << "PRUEBA DEL GRAFO DIRIGIDO" << endl;
+    cout << "Prueba del grafo dirigido" << endl;
     cout << endl;
 
     Graph grafo;
@@ -154,7 +321,7 @@ int main(){
 
     // Prueba de Merge Sort
     cout << endl;
-    cout << "PRUEBA DE MERGE SORT" << endl;
+    cout << "Prueba de Merge Sort" << endl;
 
     vector<string> nombres = {
         "Östersund",
@@ -182,7 +349,7 @@ int main(){
     cout << comparacionesOrdenamiento << endl;
 
     cout << endl;
-    cout << "CIUDADES ORDENADAS DEL GRAFO" << endl;
+    cout << "Ciudades ordenadas del grafo" << endl;
 
     vector<string> ordenadas =
         grafo.ciudadesOrdenadas(comparacionesOrdenamiento);
@@ -197,7 +364,7 @@ int main(){
 
     // Prueba de la lista de adyacencias
     cout << endl;
-    cout << "PRUEBA DE LISTA DE ADYACENCIAS" << endl;
+    cout << "Prueba de lista de adyacencias" << endl;
     cout << endl;
 
     grafo.imprimirAdyacencias(cout);
@@ -211,7 +378,7 @@ int main(){
 
     // Prueba del recorrido BFS
     cout << endl;
-    cout << "PRUEBA DE BFS DESDE MADRID" << endl;
+    cout << "Prueba de BFS desde Madrid" << endl;
 
     vector<int> niveles;
 
@@ -226,7 +393,7 @@ int main(){
 
     // Prueba del recorrido DFS
     cout << endl;
-    cout << "PRUEBA DE DFS DESDE MADRID" << endl;
+    cout << "Prueba de DFS desde Madrid" << endl;
 
     vector<int> recorridoDFS = grafo.DFS(madrid);
 
@@ -239,7 +406,7 @@ int main(){
 
     // Prueba de ciudades no alcanzables
     cout << endl;
-    cout << "PRUEBA DE BFS DESDE PARIS" << endl;
+    cout << "Prueba de BFS desde Paris" << endl;
 
     recorridoBFS = grafo.BFS(paris, niveles);
 
@@ -251,7 +418,7 @@ int main(){
     grafo.imprimirNoAlcanzables(recorridoBFS, cout);
 
     cout << endl;
-    cout << "PRUEBA DE DFS DESDE PARIS" << endl;
+    cout << "Prueba de DFS desde Paris" << endl;
 
     recorridoDFS = grafo.DFS(paris);
 
@@ -264,7 +431,7 @@ int main(){
 
     // Prueba de Dijkstra
     cout << endl;
-    cout << "PRUEBA DE DIJKSTRA: MADRID A PARIS" << endl;
+    cout << "Prueba de Dijkstra: Madrid a Paris" << endl;
 
     ResultadoDijkstra trenCorta =
         grafo.dijkstra(madrid, paris, true, false);
@@ -296,7 +463,7 @@ int main(){
 
     // Prueba de una ruta inexistente
     cout << endl;
-    cout << "PRUEBA DE RUTA INEXISTENTE" << endl;
+    cout << "Prueba de ruta inexistente" << endl;
 
     ResultadoDijkstra sinRuta =
         grafo.dijkstra(paris, madrid, true, false);
@@ -307,7 +474,7 @@ int main(){
 
     // Grafo para probar diferentes rutas
     cout << endl;
-    cout << "PRUEBA DE RELAJACION Y ELIMINACION PEREZOSA";
+    cout << "Prueba de relajacion y eliminacion perezosa";
     cout << endl;
 
     Graph grafoPrueba;
@@ -354,7 +521,7 @@ int main(){
     );
 
     cout << endl;
-    cout << "VALIDACION DE RESULTADOS" << endl;
+    cout << "Validacion de resultados" << endl;
 
     vector<int> caminoCorto = {a, c, b, d};
     vector<int> caminoRapido = {a, b, d};
@@ -365,9 +532,9 @@ int main(){
        corta.camino == caminoCorto &&
        corta.descartados == 2){
 
-        cout << "Ruta mas corta: CORRECTA" << endl;
+        cout << "Ruta mas corta: Correcta" << endl;
     }else{
-        cout << "Ruta mas corta: INCORRECTA" << endl;
+        cout << "Ruta mas corta: Incorrecta" << endl;
     }
 
     if(rapida.encontrado &&
@@ -375,16 +542,19 @@ int main(){
        rapida.distancia == 12 &&
        rapida.camino == caminoRapido){
 
-        cout << "Ruta mas rapida: CORRECTA" << endl;
+        cout << "Ruta mas rapida: Correcta" << endl;
     }else{
-        cout << "Ruta mas rapida: INCORRECTA" << endl;
+        cout << "Ruta mas rapida: Incorrecta" << endl;
     }
 
     if(!sinRuta.encontrado){
-        cout << "Ruta inexistente: CORRECTA" << endl;
+        cout << "Ruta inexistente: Correcta" << endl;
     }else{
-        cout << "Ruta inexistente: INCORRECTA" << endl;
+        cout << "Ruta inexistente: Incorrecta" << endl;
     }
+
+    // Experimento de funciones hash con el CSV
+    experimentoHash();
 
     return 0;
 }

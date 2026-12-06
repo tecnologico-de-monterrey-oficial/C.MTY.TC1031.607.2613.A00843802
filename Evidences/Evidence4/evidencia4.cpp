@@ -203,13 +203,22 @@ void mostrarCiudades(Graph &grafo){
     cout << "ORDENAMIENTO DE CIUDADES" << endl;
 
     cout << "En que posicion crees que quedara Malaga? ";
-    getline(cin, prediccionMalaga);
+
+    if(!getline(cin, prediccionMalaga)){
+        return;
+    }
 
     cout << "En que posicion crees que quedara Ostersund? ";
-    getline(cin, prediccionOstersund);
+
+    if(!getline(cin, prediccionOstersund)){
+        return;
+    }
 
     cout << "Que pasaria si comparamos los nombres sin normalizar? ";
-    getline(cin, prediccionNormalizacion);
+
+    if(!getline(cin, prediccionNormalizacion)){
+        return;
+    }
 
     vector<string> ciudades =
         grafo.ciudadesOrdenadas(comparaciones);
@@ -654,6 +663,9 @@ void ejecutarMenu(Graph &grafo){
     }
 }
 
+// Evita tener dos funciones main al realizar las pruebas
+#ifndef PRUEBAS
+
 // Programa principal
 int main(){
     Graph grafo;
@@ -667,3 +679,5 @@ int main(){
 
     return 0;
 }
+
+#endif
