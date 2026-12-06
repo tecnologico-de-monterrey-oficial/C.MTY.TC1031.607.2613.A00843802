@@ -510,11 +510,10 @@ inline ResultadoDijkstra Graph::dijkstra(
 
     // MinHeap de la evidencia anterior
     Heap<NodoDijkstra> pendientes(
-        [](const NodoDijkstra &a, const NodoDijkstra &b){
-            return a > b;
+        [](const NodoDijkstra &a, const NodoDijkstra &b) {
+            return a < b;
         }
     );
-
     costos[origen] = 0;
 
     pendientes.push({origen, 0});
